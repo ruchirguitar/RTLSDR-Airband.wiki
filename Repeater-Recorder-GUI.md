@@ -25,7 +25,7 @@ Open `http://127.0.0.1:5050`.
 
 ## Tabs
 
-### Repeaters
+### Frequencies
 
 The main view. One "Receiver" panel (device index, gain, center frequency, correction — assumes a single SDR), with an inline reminder that every frequency below must fall within the receiver's tuned bandwidth around Center frequency (roughly ±1.2 MHz by default — see the in-app Help / FAQ tab for detail), and a card per frequency ("Frequency 1", "Frequency 2", ... — any AM/NFM frequency works here, not just repeaters):
 
@@ -36,7 +36,7 @@ The main view. One "Receiver" panel (device index, gain, center frequency, corre
   - `9` = only the strongest signals open it
   
   This maps to the engine's `squelch_snr_threshold` (2 dB per level) under the hood. A channel already using the older absolute `squelch_threshold` (dBFS) instead shows a note pointing at the Advanced tab rather than fighting with it — the two settings are different units and shouldn't both be set.
-- **Record to file** or **Stream to Icecast** per channel, with the relevant fields shown for each. New file outputs default to a frequency-first filename (e.g. `145.400_MyRepeater_...`), so clips are identifiable in a file browser without opening them.
+- **Record to file** or **Stream to Icecast** per channel, with the relevant fields shown for each. New file outputs default to a per-frequency folder plus a frequency-first filename (see "Recordings, in detail" below); a "↻ Use frequency-based directory + filename" button recomputes both on demand for a card created before this existed.
 - **Enable live listening** — adds a `udp_stream` output on a fixed local port. Requires Save + Restart to take effect (see below), after which a Listen/volume/mute control appears.
 
 ### Recordings
@@ -57,7 +57,7 @@ Buttons disable to match reality: Start is disabled while running, Stop/Restart 
 
 ### Advanced
 
-The full config tree — every field RTLSDR-Airband supports (multiple devices, mixers, scan mode, ...) — for anything the Repeaters tab doesn't model. Editing here or in Repeaters updates the same in-memory config either way; switching tabs always shows the latest state.
+The full config tree — every field RTLSDR-Airband supports (multiple devices, mixers, scan mode, ...) — for anything the Frequencies tab doesn't model. Editing here or in Frequencies updates the same in-memory config either way; switching tabs always shows the latest state.
 
 ### Raw Config
 
@@ -77,9 +77,25 @@ Each channel with live listening enabled gets its own fixed UDP port (`127.0.0.1
 
 One setting to get right: **the sample rate**. RTLSDR-Airband demodulates at 16 kHz if built with `-DNFM=ON`, or 8 kHz otherwise. The GUI can't detect this from the running binary, so it's a setting on the Process Control tab (default 16000) — if audio sounds sped up or slowed down, that's the first thing to check.
 
+## Recordings, in detail
+
+New file outputs lay clips out frequency-first, then by date:
+
+```
+airband-recordings/
+  145.400/
+    2026/09/30/
+      145.400_MyRepeater_20260930_143012.mp3
+  120.225/
+    2026/09/30/
+      120.225_Ground_20260930_091500.mp3
+```
+
+The `2026/09/30` nesting is the engine's own `dated_subdirectories` behavior (`make_dated_subdirs` in `src/helper_functions.cpp` upstream); the `145.400`/`120.225` folder above it is this GUI's own default `directory` value, one per frequency. Grouping by frequency first, then date, is meant to make something like "process today's clips for frequency X as a batch" (a transcription/summarization pass, say) straightforward to script without cross-referencing filenames.
+
 ## Known limitations
 
-- The Repeaters tab assumes a single SDR device (`devices[0]`). Multiple devices, mixers, and scan mode work, but only through the Advanced or Raw Config tabs.
+- The Frequencies tab assumes a single SDR device (`devices[0]`). Multiple devices, mixers, and scan mode work, but only through the Advanced or Raw Config tabs.
 - **No waterfall/spectrum display.** The engine has no output that exposes spectrum data today (only demodulated audio), and a single RTL-SDR dongle can't be shared with a second process to get one elsewhere — a waterfall would need a new feature added to the C++ engine itself (e.g. a spectrum-data output alongside the existing `udp_stream` audio one), not just the GUI. Left out for now.
 - This is a development server (Flask's built-in one), meant for local/LAN use on the same machine as the SDR — not hardened for exposing over the open internet.
 
