@@ -43,6 +43,10 @@ Older versions of this GUI exposed a raw dB number, and it was actually wired to
 
 The sample rate setting (Process Control tab) doesn't match how the binary was actually built: 16000 for `-DNFM=ON`, 8000 for AM-only builds. Fix the setting to match your build.
 
+## Where did Start/Stop/Restart go?
+
+Earlier versions put Start/Stop/Restart inside the Process Control tab — easy to lose track of after editing something on Repeaters. They now live in a bar directly under the header, visible on every tab. If you're still seeing them only inside Process Control, `git pull` and restart `gui/app.py`.
+
 ## Device index
 
 Not actually a fault — it's just which physical RTL-SDR dongle to use if more than one is plugged in. `0` means "the first one found." If you only have one dongle, leave it at `0`.

@@ -41,13 +41,17 @@ The main view. One "Receiver" panel (device index, gain, center frequency, corre
 
 ### Recordings
 
-Lists clips from a configurable recordings folder (Process Control tab), grouped by date, newest first, with inline playback and download. Any `.mp3`/`.wav`/`.ogg` found recursively under that folder is picked up, so `dated_subdirectories = true` output layouts work. Serving is restricted to that folder only.
+Lists clips from a configurable recordings folder (set on this tab), grouped by date, newest first, with inline playback and download. Any `.mp3`/`.wav`/`.ogg` found recursively under that folder is picked up, so `dated_subdirectories = true` output layouts work. Serving is restricted to that folder only.
 
 ### Process Control
 
-Start/Stop/Restart the engine, a live tailing log of its output, the binary path, the recordings folder, and the live-audio sample rate setting.
+The binary path, the live-audio sample rate setting, and a live tailing log of the engine's output. Start/Stop/Restart themselves are *not* on this tab — see below.
 
-**Important:** any edit in any tab is only in-memory until you press **Save** in the header. RTLSDR-Airband reads its config once at startup — a saved change only takes effect on the *next* Start/Restart, not on a running process.
+### Start / Restart / Stop
+
+These live in a bar directly under the header, visible on every tab — not tucked into Process Control — since it's the action you'll reach for constantly. Start and Restart save the current config first: RTLSDR-Airband reads its config once at startup, so restarting against a stale on-disk file would defeat the point, and saving unchanged content back is harmless. Stop just stops. The header's own **Save** button is there for saving without also (re)starting anything.
+
+Buttons disable to match reality: Start is disabled while running, Stop/Restart are disabled while stopped.
 
 ### Advanced
 
