@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Real issues hit getting the Repeater Recorder GUI running against actual hardware, in the order you're likely to hit them.
+Real issues hit getting the Frequency Recorder GUI running against actual hardware, in the order you're likely to hit them.
 
 ## "unknown modulation" and the process immediately exits (code 1)
 
@@ -43,7 +43,7 @@ Restart `python3 gui/app.py`, then hard-refresh the browser (Ctrl+Shift+R).
 
 ## Squelch confusion
 
-Older versions of this GUI exposed a raw dB number, and it was actually wired to the wrong config key (`squelch_threshold`, an absolute dBFS value, instead of `squelch_snr_threshold`, the actual "dB above noise" setting the label described). Current versions use a single 0–9 level like a handheld radio's SQL knob instead — see [Repeater Recorder GUI](Repeater-Recorder-GUI).
+Older versions of this GUI exposed a raw dB number, and it was actually wired to the wrong config key (`squelch_threshold`, an absolute dBFS value, instead of `squelch_snr_threshold`, the actual "dB above noise" setting the label described). Current versions use a single 0–9 level like a handheld radio's SQL knob instead — see [Frequency Recorder GUI](Frequency-Recorder-GUI).
 
 ## Live audio sounds sped up, slowed down, or pitched wrong
 

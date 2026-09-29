@@ -1,6 +1,6 @@
 **This fork**
 - [Home](Home)
-- [Repeater Recorder GUI](Repeater-Recorder-GUI)
+- [Frequency Recorder GUI](Frequency-Recorder-GUI)
 - [Troubleshooting](Troubleshooting)
 
 **Upstream engine**

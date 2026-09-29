@@ -1,6 +1,6 @@
-# Repeater Recorder GUI
+# Frequency Recorder GUI
 
-A local web app for running RTLSDR-Airband as a frequency recorder: add any AM/NFM frequency as a card instead of editing libconfig, listen to it live in your browser, browse and manage recorded clips, and control the engine process — all from `http://127.0.0.1:5050`. Not limited to repeaters — any frequency your receiver's bandwidth covers works.
+A local web app for running RTLSDR-Airband as a frequency recorder: add any AM/NFM frequency as a card instead of editing libconfig, listen to it live in your browser, browse and manage recorded clips, and control the engine process — all from `http://127.0.0.1:5050`. Works with any frequency your receiver's bandwidth covers (amateur radio, aviation, marine, simplex, ...) — see "Responsible & legal use" below.
 
 The engine itself (`src/`) is unmodified. This is a layer on top: it reads and writes the same `.conf` files RTLSDR-Airband has always used, and starts/stops the same `rtl_airband` binary. Source: [`gui/`](https://github.com/ruchirguitar/RTLSDR-Airband/tree/main/gui).
 
@@ -27,7 +27,7 @@ Open `http://127.0.0.1:5050`.
 
 ### Frequencies
 
-The main view. One "Receiver" panel (device index, gain, center frequency, correction — assumes a single SDR), with an inline reminder that every frequency below must fall within the receiver's tuned bandwidth around Center frequency (roughly ±1.2 MHz by default — see the in-app Help / FAQ tab for detail), and a card per frequency ("Frequency 1", "Frequency 2", ... — any AM/NFM frequency works here, not just repeaters):
+The main view. One "Receiver" panel (device index, gain, center frequency, correction — assumes a single SDR), with an inline reminder that every frequency below must fall within the receiver's tuned bandwidth around Center frequency (roughly ±1.2 MHz by default — see the in-app Help / FAQ tab for detail), and a card per frequency ("Frequency 1", "Frequency 2", ...):
 
 - **Frequency** and a **modulation dropdown** (NFM / AM). A channel with no modulation set at all shows as AM (the engine's real default) rather than silently picking one for you — the field is only written once you actually change it.
 - **Squelch level**, 0–9, like the SQL knob on a handheld radio:
@@ -36,7 +36,7 @@ The main view. One "Receiver" panel (device index, gain, center frequency, corre
   - `9` = only the strongest signals open it
   
   This maps to the engine's `squelch_snr_threshold` (2 dB per level) under the hood. A channel already using the older absolute `squelch_threshold` (dBFS) instead shows a note pointing at the Advanced tab rather than fighting with it — the two settings are different units and shouldn't both be set.
-- **Record to file** or **Stream to Icecast** per channel, with the relevant fields shown for each. New file outputs default to a per-frequency folder plus a frequency-first filename (see "Recordings, in detail" below); a "↻ Use frequency-based directory + filename" button recomputes both on demand for a card created before this existed.
+- **Record to file** and/or **Stream to Icecast** — independent toggles, not either/or; click either button to turn that output on or off, each shows its own fields below it, and both can be on at once. New file outputs default to a per-frequency folder plus a frequency-first filename (see "Recordings, in detail" below); a "↻ Use frequency-based directory + filename" button recomputes both on demand for a card created before this existed.
 - **Enable live listening** — adds a `udp_stream` output on a fixed local port. Requires Save + Restart to take effect (see below), after which a Listen/volume/mute control appears.
 
 ### Recordings
@@ -85,13 +85,17 @@ New file outputs lay clips out frequency-first, then by date:
 airband-recordings/
   145.400/
     2026/09/30/
-      145.400_MyRepeater_20260930_143012.mp3
+      145.400_MyStation_20260930_143012.mp3
   120.225/
     2026/09/30/
       120.225_Ground_20260930_091500.mp3
 ```
 
 The `2026/09/30` nesting is the engine's own `dated_subdirectories` behavior (`make_dated_subdirs` in `src/helper_functions.cpp` upstream); the `145.400`/`120.225` folder above it is this GUI's own default `directory` value, one per frequency. Grouping by frequency first, then date, is meant to make something like "process today's clips for frequency X as a batch" (a transcription/summarization pass, say) straightforward to script without cross-referencing filenames.
+
+## Responsible & legal use
+
+This tool can record or stream whatever your receiver picks up on the frequencies you configure. Radio laws vary by country and by the type of transmission — publicly broadcast, unencrypted traffic (like amateur/ham radio) is treated very differently in most places than private, licensed commercial, encrypted, or cellular traffic. This project provides the tool only; it's on you to know and follow the rules that apply where you are and to what you're monitoring. When in doubt, check with your local telecommunications regulator. (Also in the app itself: Help / FAQ tab.)
 
 ## Known limitations
 
