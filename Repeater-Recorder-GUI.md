@@ -1,0 +1,77 @@
+# Repeater Recorder GUI
+
+A local web app for running RTLSDR-Airband as a dedicated FM repeater recorder: add repeaters as cards instead of editing libconfig, listen to them live in your browser, browse recorded clips, and control the engine process — all from `http://127.0.0.1:5050`.
+
+The engine itself (`src/`) is unmodified. This is a layer on top: it reads and writes the same `.conf` files RTLSDR-Airband has always used, and starts/stops the same `rtl_airband` binary. Source: [`gui/`](https://github.com/ruchirguitar/RTLSDR-Airband/tree/main/gui).
+
+## Requirements
+
+- Python 3.9+
+- `rtl_airband` built **with `-DNFM=ON`** — required for FM demodulation, which is the whole point of this tool. Without it, any channel set to NFM makes the engine refuse to start ("unknown modulation"). See [Troubleshooting](Troubleshooting).
+  ```bash
+  sudo apt-get install build-essential cmake pkg-config libmp3lame-dev libshout3-dev 'libconfig++-dev' libfftw3-dev
+  mkdir build && cd build && cmake -DNFM=ON ../ && make && sudo make install
+  ```
+
+## Run it
+
+```bash
+cd gui
+pip install -r requirements.txt
+python3 app.py
+```
+
+Open `http://127.0.0.1:5050`.
+
+## Tabs
+
+### Repeaters
+
+The main view. One "Receiver" panel (device index, gain, center frequency, correction — assumes a single SDR) and a card per channel:
+
+- **Frequency** and a **modulation dropdown** (NFM / AM). A channel with no modulation set at all shows as AM (the engine's real default) rather than silently picking one for you — the field is only written once you actually change it.
+- **Squelch level**, 0–9, like the SQL knob on a handheld radio:
+  - `0` = always open (hears everything, including noise)
+  - `5` ≈ the engine's own built-in auto default (9.54 dB above the noise floor)
+  - `9` = only the strongest signals open it
+  
+  This maps to the engine's `squelch_snr_threshold` (2 dB per level) under the hood. A channel already using the older absolute `squelch_threshold` (dBFS) instead shows a note pointing at the Advanced tab rather than fighting with it — the two settings are different units and shouldn't both be set.
+- **Record to file** or **Stream to Icecast** per channel, with the relevant fields shown for each.
+- **Enable live listening** — adds a `udp_stream` output on a fixed local port. Requires Save + Restart to take effect (see below), after which a Listen/volume/mute control appears.
+
+### Recordings
+
+Lists clips from a configurable recordings folder (Process Control tab), grouped by date, newest first, with inline playback and download. Any `.mp3`/`.wav`/`.ogg` found recursively under that folder is picked up, so `dated_subdirectories = true` output layouts work. Serving is restricted to that folder only.
+
+### Process Control
+
+Start/Stop/Restart the engine, a live tailing log of its output, the binary path, the recordings folder, and the live-audio sample rate setting.
+
+**Important:** any edit in any tab is only in-memory until you press **Save** in the header. RTLSDR-Airband reads its config once at startup — a saved change only takes effect on the *next* Start/Restart, not on a running process.
+
+### Advanced
+
+The full config tree — every field RTLSDR-Airband supports (multiple devices, mixers, scan mode, ...) — for anything the Repeaters tab doesn't model. Editing here or in Repeaters updates the same in-memory config either way; switching tabs always shows the latest state.
+
+### Raw Config
+
+The config file as plain text, with syntax validation before saving.
+
+## Live listening, in detail
+
+Each channel with live listening enabled gets its own fixed UDP port (`127.0.0.1`, base port 17300 + channel index) carrying the engine's raw demodulated audio (see `src/udp_stream.cpp` upstream). The GUI's Python server listens on that port, buffers incoming audio, and the browser polls for new bytes and schedules them through the Web Audio API — so there's a short buffering delay, not zero-latency audio.
+
+One setting to get right: **the sample rate**. RTLSDR-Airband demodulates at 16 kHz if built with `-DNFM=ON`, or 8 kHz otherwise. The GUI can't detect this from the running binary, so it's a setting on the Process Control tab (default 16000) — if audio sounds sped up or slowed down, that's the first thing to check.
+
+## Known limitations
+
+- The Repeaters tab assumes a single SDR device (`devices[0]`). Multiple devices, mixers, and scan mode work, but only through the Advanced or Raw Config tabs.
+- **No waterfall/spectrum display.** The engine has no output that exposes spectrum data today (only demodulated audio), and a single RTL-SDR dongle can't be shared with a second process to get one elsewhere — a waterfall would need a new feature added to the C++ engine itself (e.g. a spectrum-data output alongside the existing `udp_stream` audio one), not just the GUI. Left out for now.
+- This is a development server (Flask's built-in one), meant for local/LAN use on the same machine as the SDR — not hardened for exposing over the open internet.
+
+## Tests
+
+```bash
+cd gui
+python3 -m unittest discover -s . -p "test_*.py" -v
+```
