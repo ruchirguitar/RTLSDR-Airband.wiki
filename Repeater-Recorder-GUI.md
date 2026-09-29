@@ -1,6 +1,6 @@
 # Repeater Recorder GUI
 
-A local web app for running RTLSDR-Airband as a dedicated FM repeater recorder: add repeaters as cards instead of editing libconfig, listen to them live in your browser, browse recorded clips, and control the engine process — all from `http://127.0.0.1:5050`.
+A local web app for running RTLSDR-Airband as a frequency recorder: add any AM/NFM frequency as a card instead of editing libconfig, listen to it live in your browser, browse and manage recorded clips, and control the engine process — all from `http://127.0.0.1:5050`. Not limited to repeaters — any frequency your receiver's bandwidth covers works.
 
 The engine itself (`src/`) is unmodified. This is a layer on top: it reads and writes the same `.conf` files RTLSDR-Airband has always used, and starts/stops the same `rtl_airband` binary. Source: [`gui/`](https://github.com/ruchirguitar/RTLSDR-Airband/tree/main/gui).
 
@@ -27,7 +27,7 @@ Open `http://127.0.0.1:5050`.
 
 ### Repeaters
 
-The main view. One "Receiver" panel (device index, gain, center frequency, correction — assumes a single SDR) and a card per channel:
+The main view. One "Receiver" panel (device index, gain, center frequency, correction — assumes a single SDR), with an inline reminder that every frequency below must fall within the receiver's tuned bandwidth around Center frequency (roughly ±1.2 MHz by default — see the in-app Help / FAQ tab for detail), and a card per frequency ("Frequency 1", "Frequency 2", ... — any AM/NFM frequency works here, not just repeaters):
 
 - **Frequency** and a **modulation dropdown** (NFM / AM). A channel with no modulation set at all shows as AM (the engine's real default) rather than silently picking one for you — the field is only written once you actually change it.
 - **Squelch level**, 0–9, like the SQL knob on a handheld radio:
@@ -36,12 +36,14 @@ The main view. One "Receiver" panel (device index, gain, center frequency, corre
   - `9` = only the strongest signals open it
   
   This maps to the engine's `squelch_snr_threshold` (2 dB per level) under the hood. A channel already using the older absolute `squelch_threshold` (dBFS) instead shows a note pointing at the Advanced tab rather than fighting with it — the two settings are different units and shouldn't both be set.
-- **Record to file** or **Stream to Icecast** per channel, with the relevant fields shown for each.
+- **Record to file** or **Stream to Icecast** per channel, with the relevant fields shown for each. New file outputs default to a frequency-first filename (e.g. `145.400_MyRepeater_...`), so clips are identifiable in a file browser without opening them.
 - **Enable live listening** — adds a `udp_stream` output on a fixed local port. Requires Save + Restart to take effect (see below), after which a Listen/volume/mute control appears.
 
 ### Recordings
 
-Lists clips from a configurable recordings folder (set on this tab), grouped by date, newest first, with inline playback and download. Any `.mp3`/`.wav`/`.ogg` found recursively under that folder is picked up, so `dated_subdirectories = true` output layouts work. Serving is restricted to that folder only.
+Lists clips from a configurable recordings folder (set on this tab), grouped by date, newest first, with inline playback, download, **Open folder**, and **Delete**. Any `.mp3`/`.wav`/`.ogg` found recursively under that folder is picked up, so `dated_subdirectories = true` output layouts work. Serving is restricted to that folder only.
+
+**Open folder** opens the recordings directory in the file manager of whichever machine is running this GUI — only useful when that's the machine you're physically looking at, not over an SSH tunnel from elsewhere. **Delete** permanently removes a clip; there's a confirmation dialog, and there is no undo.
 
 ### Process Control
 
@@ -60,6 +62,14 @@ The full config tree — every field RTLSDR-Airband supports (multiple devices, 
 ### Raw Config
 
 The config file as plain text, with syntax validation before saving.
+
+### Help / FAQ tab
+
+An in-app reference for every setting above — device index, gain, center frequency and the bandwidth constraint in detail, modulation, squelch level, output types, live listening and its sample rate setting, recordings management, and why there's no waterfall. No need to leave the app to look any of it up.
+
+## Theme
+
+The 🌙/☀️ button in the header switches between dark and light. The choice is remembered per-browser (`localStorage`), not shared between devices or with the server.
 
 ## Live listening, in detail
 

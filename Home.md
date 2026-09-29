@@ -2,7 +2,7 @@
 
 This is [ruchirguitar/RTLSDR-Airband](https://github.com/ruchirguitar/RTLSDR-Airband), a personal fork of [rtl-airband/RTLSDR-Airband](https://github.com/rtl-airband/RTLSDR-Airband). The demodulation engine (`src/`) is unmodified — for the core engine, its config file format, build flags, and general reference, see **[upstream's own wiki](https://github.com/rtl-airband/RTLSDR-Airband/wiki)**, which still applies here.
 
-What this fork adds is [`gui/`](https://github.com/ruchirguitar/RTLSDR-Airband/tree/main/gui): a local web app for running the engine as a dedicated **FM repeater recorder**, without hand-editing libconfig files.
+What this fork adds is [`gui/`](https://github.com/ruchirguitar/RTLSDR-Airband/tree/main/gui): a local web app for running the engine as a **frequency recorder** — any AM/NFM frequency your receiver's bandwidth covers, not just repeaters — without hand-editing libconfig files.
 
 ## Pages in this wiki
 
@@ -25,3 +25,7 @@ cd gui && pip install -r requirements.txt && python3 app.py
 ```
 
 Open `http://127.0.0.1:5050`.
+
+## Credits
+
+🇮🇳 Built by **Ruchir · VU22PR**, India. [GIAR — Gujarat Institute of Amateur Radio](https://www.giar.org).
