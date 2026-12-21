@@ -67,6 +67,16 @@ The config file as plain text, with syntax validation before saving.
 
 An in-app reference for every setting above — device index, gain, center frequency and the bandwidth constraint in detail, modulation, squelch level, output types, live listening and its sample rate setting, recordings management, and why there's no waterfall. No need to leave the app to look any of it up.
 
+## Starter config and CTCSS
+
+> These features are on the `dev/transcription` and `dev/search-housekeeping` branches ([PR #2](https://github.com/ruchirguitar/RTLSDR-Airband/pull/2), [PR #3](https://github.com/ruchirguitar/RTLSDR-Airband/pull/3)) until they are merged.
+
+A fresh install opens `configs/ham_2m_fm.conf`, generated on first run. It sets one RTL-SDR at 145.000 MHz listening to 145.500 MHz NFM, records per frequency, and names files in this computer's local time. New configs start from the same template.
+
+**Remove CTCSS tone.** Each frequency card has **Remove CTCSS tone · Hz**. CTCSS tones (67–254 Hz) sit above the engine's default 100 Hz highpass, so a tone-coded frequency records a hum under every transmission. Setting the tone writes the channel's `notch` (always as a float — the engine rejects a whole-number `notch`); blank removes it.
+
+See also [Net sessions, transcription and search](Net-Sessions-and-Transcription) and [Using the GUI from other devices](Remote-Access).
+
 ## Theme
 
 The 🌙/☀️ button in the header switches between dark and light. The choice is remembered per-browser (`localStorage`), not shared between devices or with the server.

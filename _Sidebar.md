@@ -1,6 +1,8 @@
 **This fork**
 - [Home](Home)
 - [Frequency Recorder GUI](Frequency-Recorder-GUI)
+- [Net sessions, transcription and search](Net-Sessions-and-Transcription)
+- [Using the GUI from other devices](Remote-Access)
 - [Troubleshooting](Troubleshooting)
 
 **Upstream engine**
