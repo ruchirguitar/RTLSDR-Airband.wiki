@@ -1,6 +1,6 @@
 # Net sessions, transcription and search
 
-> These features are on the `dev/transcription` and `dev/search-housekeeping` branches ([PR #2](https://github.com/ruchirguitar/RTLSDR-Airband/pull/2), [PR #3](https://github.com/ruchirguitar/RTLSDR-Airband/pull/3)) until they are merged.
+> Net sessions and transcription are on `main`. Search, the 2 m starter config and access from other devices arrive with [PR #4](https://github.com/ruchirguitar/RTLSDR-Airband/pull/4).
 
 ## Net sessions
 

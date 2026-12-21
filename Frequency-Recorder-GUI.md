@@ -69,7 +69,7 @@ An in-app reference for every setting above — device index, gain, center frequ
 
 ## Starter config and CTCSS
 
-> These features are on the `dev/transcription` and `dev/search-housekeeping` branches ([PR #2](https://github.com/ruchirguitar/RTLSDR-Airband/pull/2), [PR #3](https://github.com/ruchirguitar/RTLSDR-Airband/pull/3)) until they are merged.
+> Net sessions and transcription are on `main`. Search, the 2 m starter config and access from other devices arrive with [PR #4](https://github.com/ruchirguitar/RTLSDR-Airband/pull/4).
 
 A fresh install opens `configs/ham_2m_fm.conf`, generated on first run. It sets one RTL-SDR at 145.000 MHz listening to 145.500 MHz NFM, records per frequency, and names files in this computer's local time. New configs start from the same template.
 
